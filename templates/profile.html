@@ -1,0 +1,196 @@
+{% extends "base_with_sidebar.html" %}
+
+{% block title %}Profile - Intelligent Wellness Analysis{% endblock %}
+
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1 class="page-title">User Profile</h1>
+            <p class="page-subtitle">Manage your account and health information</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row g-4">
+            <!-- Profile Information -->
+            <div class="col-lg-4">
+                <div class="card p-4 text-center">
+                    <div class="user-avatar mx-auto mb-3" style="width: 100px; height: 100px; font-size: 2.5rem;">
+                        {{ session.get('user_name', 'U')[0].upper() }}
+                    </div>
+                    <h4>{{ session.get('user_name', 'User') }}</h4>
+                    <p class="text-muted">{{ session.get('user_role', 'user').title() }}</p>
+                    <div class="mb-3">
+                        <span class="badge bg-primary">Member since 2024</span>
+                    </div>
+                    <button class="btn btn-primary-custom w-100 mb-2">
+                        <i class="fas fa-camera me-2"></i>Change Photo
+                    </button>
+                    <button class="btn btn-outline-secondary w-100">
+                        <i class="fas fa-edit me-2"></i>Edit Profile
+                    </button>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="card p-4 mt-3">
+                    <h5 class="mb-3">Health Stats</h5>
+                    <div class="mb-2">
+                        <small class="text-muted">Total Analyses</small>
+                        <h4 class="mb-0">12</h4>
+                    </div>
+                    <div class="mb-2">
+                        <small class="text-muted">Avg Sleep Quality</small>
+                        <h4 class="mb-0">7.5/10</h4>
+                    </div>
+                    <div>
+                        <small class="text-muted">Stress Level</small>
+                        <h4 class="mb-0">Medium</h4>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Account Settings -->
+            <div class="col-lg-8">
+                <div class="card p-4">
+                    <h4 class="mb-4">Account Settings</h4>
+                    
+                    <form>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" value="{{ session.get('user_name', 'User') }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Username</label>
+                                <input type="text" class="form-control" value="{{ session.get('user_id', 'user') }}" readonly>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control" value="user@healthai.com">
+                        </div>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" placeholder="+1 (555) 123-4567">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Date of Birth</label>
+                                <input type="date" class="form-control">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Bio</label>
+                            <textarea class="form-control" rows="3" placeholder="Tell us about yourself..."></textarea>
+                        </div>
+                        
+                        <h5 class="mb-3 mt-4">Health Preferences</h5>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Sleep Goal (hours)</label>
+                                <input type="number" class="form-control" value="8" min="4" max="12">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Activity Goal (hours/week)</label>
+                                <input type="number" class="form-control" value="5" min="0" max="20">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Health Interests</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="sleepImprovement" checked>
+                                <label class="form-check-label" for="sleepImprovement">Sleep Improvement</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="stressManagement" checked>
+                                <label class="form-check-label" for="stressManagement">Stress Management</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="fitness">
+                                <label class="form-check-label" for="fitness">Fitness & Exercise</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="nutrition">
+                                <label class="form-check-label" for="nutrition">Nutrition</label>
+                            </div>
+                        </div>
+                        
+                        <h5 class="mb-3 mt-4">Notification Settings</h5>
+                        
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                                <label class="form-check-label" for="emailNotifications">Email Notifications</label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="sleepReminders" checked>
+                                <label class="form-check-label" for="sleepReminders">Sleep Reminders</label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="weeklyReports">
+                                <label class="form-check-label" for="weeklyReports">Weekly Health Reports</label>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary-custom">
+                                <i class="fas fa-save me-2"></i>Save Changes
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Security Settings -->
+                <div class="card p-4 mt-3">
+                    <h5 class="mb-3">Security Settings</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <button class="btn btn-outline-warning w-100">
+                                <i class="fas fa-key me-2"></i>Change Password
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-outline-info w-100">
+                                <i class="fas fa-shield-alt me-2"></i>Two-Factor Auth
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Danger Zone -->
+                <div class="card p-4 mt-3 border-danger">
+                    <h5 class="mb-3 text-danger">Danger Zone</h5>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        These actions cannot be undone. Please be careful.
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <button class="btn btn-outline-danger w-100">
+                                <i class="fas fa-download me-2"></i>Export Data
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-danger w-100">
+                                <i class="fas fa-trash me-2"></i>Delete Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

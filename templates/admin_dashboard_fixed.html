@@ -1,0 +1,287 @@
+{% extends "base_with_sidebar.html" %}
+
+{% block title %}Admin Dashboard - Intelligent Wellness Analysis{% endblock %}
+
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-0">{{ total_analyses }}</h4>
+                            <p class="mb-0">Total Analyses</p>
+                        </div>
+                        <div class="fa-2x opacity-75">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-0">{{ high_stress_count }}</h4>
+                            <p class="mb-0">High Stress Users</p>
+                        </div>
+                        <div class="fa-2x opacity-75">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-0">{{ low_sleep_quality_count }}</h4>
+                            <p class="mb-0">Low Sleep Quality</p>
+                        </div>
+                        <div class="fa-2x opacity-75">
+                            <i class="fas fa-bed"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-0">{{ avg_sleep_hours|round(1) }}</h4>
+                            <p class="mb-0">Avg Sleep Hours</p>
+                        </div>
+                        <div class="fa-2x opacity-75">
+                            <i class="fas fa-moon"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4">
+        <!-- Stress Level Bar Chart -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Users by Stress Level
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="stressLevelChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sleep Quality Pie Chart -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>Sleep Quality Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="sleepQualityChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Last 7 Days Chart -->
+    <div class="row g-4 mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Last 7 Days Submissions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="submissionsChart" width="400" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Data from Flask
+const stressLevelData = {{ stress_level_data|tojson }};
+const sleepQualityData = {{ sleep_quality_data|tojson }};
+const last7DaysLabels = {{ last_7_days_labels|tojson }};
+const last7DaysData = {{ last_7_days_data|tojson }};
+
+// Stress Level Bar Chart
+const stressCtx = document.getElementById('stressLevelChart').getContext('2d');
+new Chart(stressCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Low', 'Medium', 'High'],
+        datasets: [{
+            label: 'Number of Users',
+            data: stressLevelData,
+            backgroundColor: [
+                'rgba(40, 167, 69, 0.8)',
+                'rgba(255, 193, 7, 0.8)',
+                'rgba(220, 53, 69, 0.8)'
+            ],
+            borderColor: [
+                'rgba(40, 167, 69, 1)',
+                'rgba(255, 193, 7, 1)',
+                'rgba(220, 53, 69, 1)'
+            ],
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    stepSize: 1
+                }
+            }
+        }
+    }
+});
+
+// Sleep Quality Pie Chart
+const sleepCtx = document.getElementById('sleepQualityChart').getContext('2d');
+new Chart(sleepCtx, {
+    type: 'pie',
+    data: {
+        labels: ['Low Sleep Quality (≤4)', 'Normal Sleep Quality (>4)'],
+        datasets: [{
+            data: sleepQualityData,
+            backgroundColor: [
+                'rgba(255, 193, 7, 0.8)',
+                'rgba(40, 167, 69, 0.8)'
+            ],
+            borderColor: [
+                'rgba(255, 193, 7, 1)',
+                'rgba(40, 167, 69, 1)'
+            ],
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Last 7 Days Line Chart
+const submissionsCtx = document.getElementById('submissionsChart').getContext('2d');
+new Chart(submissionsCtx, {
+    type: 'line',
+    data: {
+        labels: last7DaysLabels,
+        datasets: [{
+            label: 'Daily Submissions',
+            data: last7DaysData,
+            borderColor: 'rgba(0, 123, 255, 1)',
+            backgroundColor: 'rgba(0, 123, 255, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    stepSize: 1
+                }
+            }
+        }
+    }
+});
+</script>
+
+<style>
+.card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.card-header {
+    background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    border-bottom: none;
+    border-radius: 15px 15px 0 0 !important;
+}
+
+.card-title {
+    font-weight: 600;
+}
+
+.bg-primary {
+    background: linear-gradient(45deg, var(--primary-color), var(--secondary-color)) !important;
+}
+
+.bg-danger {
+    background: linear-gradient(45deg, #dc3545, #c82333) !important;
+}
+
+.bg-warning {
+    background: linear-gradient(45deg, #ffc107, #e0a800) !important;
+}
+
+.bg-success {
+    background: linear-gradient(45deg, #28a745, #1e7e34) !important;
+}
+
+.fa-2x {
+    font-size: 2rem;
+}
+
+.opacity-75 {
+    opacity: 0.75;
+}
+</style>
+{% endblock %}

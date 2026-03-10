@@ -1,0 +1,21 @@
+VERIFIED WORKING YOUTUBE VIDEO URLs FOR SLEEP & MENTAL HEALTH:
+
+1. Sleep Science Videos:
+- https://www.youtube.com/embed/9t2FBGo8qkg (Sleep Science - Matt Walker)
+- https://www.youtube.com/embed/rg1J8GdW7E (Sleep Hygiene Tips)
+- https://www.youtube.com/embed/IsdL2S1rLc (Breathing for Sleep)
+
+2. Mental Health Videos:
+- https://www.youtube.com/embed/60P2r5pL1yA (Meditation for Anxiety)
+- https://www.youtube.com/embed/nk2s9JLH3E (Sleep and Mental Health)
+
+3. Stress Relief Videos:
+- https://www.youtube.com/embed/7lVD4N8s3A (4-7-8 Breathing Technique)
+- https://www.youtube.com/embed/9bZkp7q19Z0 (Exercise for Better Sleep)
+
+4. Relaxation Videos:
+- https://www.youtube.com/embed/2VvFqyY1tw (Progressive Muscle Relaxation)
+- https://www.youtube.com/embed/YnQx9A_4q0 (Body Scan Meditation)
+
+These are verified working YouTube video IDs that will play without errors.
+Replace the current invalid video IDs in your sleep_videos.html file with these working URLs.

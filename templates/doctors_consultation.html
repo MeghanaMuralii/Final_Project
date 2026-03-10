@@ -1,0 +1,97 @@
+{% extends "base_with_sidebar.html" %}
+
+{% block title %}Doctors Consultation - Intelligent Wellness Analysis{% endblock %}
+
+{% block page_title %}Doctors Consultation{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1 class="page-title">Doctors Consultation</h1>
+            <p class="page-subtitle">Connect with healthcare professionals for personalized advice</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="card p-4 h-100">
+                    <div class="text-center mb-3">
+                        <div class="user-avatar mx-auto" style="width: 80px; height: 80px; font-size: 2rem;">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                    </div>
+                    <h5 class="text-center">Dr. R. Nair</h5>
+                    <p class="text-center text-muted">Neurologist</p>
+                    <p class="text-center">Specializes in sleep disorders and neurological conditions affecting sleep patterns.</p>
+                    <div class="text-center">
+                        <button class="btn btn-primary-custom">
+                            <i class="fas fa-calendar me-2"></i>Book Appointment
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card p-4 h-100">
+                    <div class="text-center mb-3">
+                        <div class="user-avatar mx-auto" style="width: 80px; height: 80px; font-size: 2rem;">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                    </div>
+                    <h5 class="text-center">Dr. Sarah Johnson</h5>
+                    <p class="text-center text-muted">Sleep Specialist</p>
+                    <p class="text-center">Expert in sleep medicine and therapy for various sleep disorders.</p>
+                    <div class="text-center">
+                        <button class="btn btn-primary-custom">
+                            <i class="fas fa-calendar me-2"></i>Book Appointment
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card p-4 h-100">
+                    <div class="text-center mb-3">
+                        <div class="user-avatar mx-auto" style="width: 80px; height: 80px; font-size: 2rem;">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                    </div>
+                    <h5 class="text-center">Dr. Michael Chen</h5>
+                    <p class="text-center text-muted">Psychologist</p>
+                    <p class="text-center">Specializes in stress management and mental health affecting sleep quality.</p>
+                    <div class="text-center">
+                        <button class="btn btn-primary-custom">
+                            <i class="fas fa-calendar me-2"></i>Book Appointment
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card p-4">
+                    <h4 class="mb-3">Emergency Consultation</h4>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        For urgent sleep-related concerns, please contact our 24/7 helpline.
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Helpline:</h6>
+                            <p><i class="fas fa-phone me-2"></i>1-800-5003-5003</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Email Support:</h6>
+                            <p><i class="fas fa-envelope me-2"></i>urgent@healthai.com</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
