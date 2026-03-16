@@ -1,0 +1,801 @@
+{% extends "base_with_sidebar.html" %}
+
+{% block title %}Stress Relief & Wellness Support - Intelligent Wellness Analysis{% endblock %}
+
+{% block page_title %}Wellness Support{% endblock %}
+
+{% block extra_css %}
+<style>
+    .support-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+        overflow: hidden;
+    }
+    
+    .support-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+    
+    .card-header-custom {
+        padding: 20px 24px;
+        background: rgba(255, 255, 255, 0.9);
+        border-bottom: 1px solid #f0f4f8;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .icon-box {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+    }
+    
+    .icon-breathing { background: #e0f2fe; color: #0ea5e9; }
+    .icon-relax { background: #dcfce7; color: #16a34a; }
+    .icon-audio { background: #f3e8ff; color: #9333ea; }
+    .icon-chat { background: #ffedd5; color: #ea580c; }
+    .icon-tips { background: #fef9c3; color: #ca8a04; }
+    
+    .action-item {
+        padding: 16px 24px;
+        border-bottom: 1px solid #f8fafc;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 15px;
+        transition: background-color 0.2s;
+    }
+    
+    .action-item:hover {
+        background-color: #f8fafc;
+    }
+    
+    .action-item:last-child {
+        border-bottom: none;
+    }
+    
+    .action-desc h6 {
+        margin-bottom: 4px;
+        font-weight: 600;
+        color: #1e293b;
+    }
+    
+    .action-desc p {
+        margin-bottom: 0;
+        font-size: 0.85rem;
+        color: #64748b;
+        line-height: 1.4;
+    }
+    
+    .play-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        background: linear-gradient(135deg, #9333ea, #7e22ce);
+        border: none;
+        transition: transform 0.2s;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+    
+    .play-btn:hover {
+        transform: scale(1.1);
+    }
+
+    .play-btn.playing {
+        background: linear-gradient(135deg, #dc2626, #b91c1c);
+        animation: pulse-ring 1.5s ease-out infinite;
+    }
+
+    @keyframes pulse-ring {
+        0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    
+    .tip-bullet {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 12px;
+        align-items: flex-start;
+    }
+    
+    .tip-bullet i {
+        color: #f59e0b;
+        margin-top: 4px;
+    }
+    
+    .hero-relief {
+        background: linear-gradient(135deg, #0ea5e9, #0284c7);
+        border-radius: 20px;
+        padding: 40px;
+        color: white;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(2, 132, 199, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-relief::after {
+        content: '';
+        position: absolute;
+        top: -50px;
+        right: -50px;
+        width: 200px;
+        height: 200px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+    }
+
+    /* Calming Audio Player Styles */
+    .audio-track-item {
+        padding: 14px 20px;
+        border-bottom: 1px solid #f3f0ff;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        cursor: pointer;
+        transition: background 0.2s;
+        border-radius: 0;
+    }
+
+    .audio-track-item:hover {
+        background: #fdf4ff;
+    }
+
+    .audio-track-item.active {
+        background: linear-gradient(to right, #fdf4ff, #f3e8ff);
+    }
+
+    .track-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .track-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .track-info h6 {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 2px;
+    }
+
+    .track-info p {
+        font-size: 0.78rem;
+        color: #94a3b8;
+        margin: 0;
+    }
+
+    .now-playing-bar {
+        background: linear-gradient(135deg, #7c3aed, #6d28d9);
+        color: white;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-top: none;
+    }
+
+    .now-playing-bar.hidden {
+        display: none;
+    }
+
+    .wave-bars {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        height: 18px;
+    }
+
+    .wave-bar {
+        width: 3px;
+        background: white;
+        border-radius: 2px;
+        animation: none;
+        height: 4px;
+    }
+
+    .wave-bar.animating {
+        animation: wave-anim var(--speed, 0.6s) ease-in-out infinite alternate;
+    }
+
+    .wave-bar:nth-child(1) { --speed: 0.5s; }
+    .wave-bar:nth-child(2) { --speed: 0.7s; }
+    .wave-bar:nth-child(3) { --speed: 0.4s; }
+    .wave-bar:nth-child(4) { --speed: 0.8s; }
+
+    @keyframes wave-anim {
+        from { height: 4px; }
+        to { height: 16px; }
+    }
+
+    .audio-controls {
+        padding: 14px 20px;
+        border-top: 1px solid #f3e8ff;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .volume-slider {
+        -webkit-appearance: none;
+        width: 100%;
+        height: 4px;
+        border-radius: 2px;
+        background: #e0d3f8;
+        outline: none;
+    }
+
+    .volume-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #7c3aed;
+        cursor: pointer;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="container pb-5">
+        
+        <!-- Hero Section -->
+        <div class="hero-relief text-center">
+            <h2 class="fw-bold mb-3">Take a Deep Breath.</h2>
+            <p class="fs-5 opacity-75 mb-0">We’ve gathered the best tools and resources to help you relax, refocus, and relieve stress.</p>
+        </div>
+        
+        <div class="row g-4 mb-4">
+            <!-- Breathing Exercises -->
+            <div class="col-lg-6">
+                <div class="support-card bg-white">
+                    <div class="card-header-custom">
+                        <div class="icon-box icon-breathing">
+                            <i class="fas fa-wind"></i>
+                        </div>
+                        <h4 class="mb-0 fw-bold">Breathing Exercises</h4>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="action-item">
+                            <div class="action-desc">
+                                <h6>4-7-8 Breathing</h6>
+                                <p>Inhale for 4s, hold for 7s, exhale slowly for 8s. Great for immediate relaxation.</p>
+                            </div>
+                        </div>
+                        <div class="action-item">
+                            <div class="action-desc">
+                                <h6>Box Breathing</h6>
+                                <p>Used by athletes and military to regain calm and focus. 4s inhale, 4s hold, 4s exhale, 4s hold.</p>
+                            </div>
+                        </div>
+                        <div class="action-item">
+                            <div class="action-desc">
+                                <h6>Deep Belly Breathing</h6>
+                                <p>Place a hand on your stomach and take deep breaths so your hand rises. Lowers heart rate.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Relaxation -->
+            <div class="col-lg-6">
+                <div class="support-card bg-white">
+                    <div class="card-header-custom">
+                        <div class="icon-box icon-relax">
+                            <i class="fas fa-spa"></i>
+                        </div>
+                        <h4 class="mb-0 fw-bold">Quick Relaxation</h4>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="action-item">
+                            <div class="action-desc">
+                                <h6>5-Minute Walk</h6>
+                                <p>Step away from your desk and take a short walk to reset your mind and stretch your legs.</p>
+                            </div>
+                            <i class="fas fa-walking fs-3 text-success opacity-50"></i>
+                        </div>
+                        <div class="action-item">
+                            <div class="action-desc">
+                                <h6>Desk Stretching Routine</h6>
+                                <p>Roll your shoulders, gently stretch your neck, and reach for the sky to release tension.</p>
+                            </div>
+                            <i class="fas fa-child fs-3 text-success opacity-50"></i>
+                        </div>
+                        <div class="action-item">
+                            <div class="action-desc">
+                                <h6>Eye Relaxation (20-20-20)</h6>
+                                <p>Every 20 minutes, look at something 20 feet away for 20 seconds to reduce eye strain.</p>
+                            </div>
+                            <i class="fas fa-eye fs-3 text-success opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <!-- Calming Audio -->
+            <div class="col-lg-4">
+                <div class="support-card bg-white d-flex flex-column">
+                    <div class="card-header-custom">
+                        <div class="icon-box icon-audio">
+                            <i class="fas fa-headphones-alt"></i>
+                        </div>
+                        <h5 class="mb-0 fw-bold">Calming Audio</h5>
+                    </div>
+
+                    <!-- Now Playing Bar -->
+                    <div class="now-playing-bar hidden" id="nowPlayingBar">
+                        <div class="wave-bars" id="waveBars">
+                            <div class="wave-bar" id="wb1"></div>
+                            <div class="wave-bar" id="wb2"></div>
+                            <div class="wave-bar" id="wb3"></div>
+                            <div class="wave-bar" id="wb4"></div>
+                        </div>
+                        <span style="font-size: 0.82rem; font-weight: 600;" id="nowPlayingLabel">Now Playing</span>
+                    </div>
+
+                    <div class="card-body p-0 flex-grow-1">
+                        <!-- Rain Sounds -->
+                        <div class="audio-track-item" id="track-rain" onclick="playTrack('rain')">
+                            <div class="track-icon" style="background:#dbeafe;color:#2563eb;"><i class="fas fa-cloud-rain"></i></div>
+                            <div class="track-info">
+                                <h6>Rain Sounds</h6>
+                                <p>Gentle rain on leaves for deep focus</p>
+                            </div>
+                            <button class="play-btn" id="btn-rain">
+                                <i class="fas fa-play" id="icon-rain"></i>
+                            </button>
+                        </div>
+                        <!-- Ocean Waves -->
+                        <div class="audio-track-item" id="track-ocean" onclick="playTrack('ocean')">
+                            <div class="track-icon" style="background:#cffafe;color:#0891b2;"><i class="fas fa-water"></i></div>
+                            <div class="track-info">
+                                <h6>Ocean Waves</h6>
+                                <p>Waves crashing to wash away stress</p>
+                            </div>
+                            <button class="play-btn" id="btn-ocean">
+                                <i class="fas fa-play" id="icon-ocean"></i>
+                            </button>
+                        </div>
+                        <!-- Nature Sounds -->
+                        <div class="audio-track-item" id="track-nature" onclick="playTrack('nature')">
+                            <div class="track-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-leaf"></i></div>
+                            <div class="track-info">
+                                <h6>Nature Sounds</h6>
+                                <p>Forest birds and rustling wind</p>
+                            </div>
+                            <button class="play-btn" id="btn-nature">
+                                <i class="fas fa-play" id="icon-nature"></i>
+                            </button>
+                        </div>
+                        <!-- Soft Music -->
+                        <div class="audio-track-item" id="track-music" onclick="playTrack('music')">
+                            <div class="track-icon" style="background:#fce7f3;color:#db2777;"><i class="fas fa-music"></i></div>
+                            <div class="track-info">
+                                <h6>Soft Instrumental</h6>
+                                <p>Peaceful piano to help you unwind</p>
+                            </div>
+                            <button class="play-btn" id="btn-music">
+                                <i class="fas fa-play" id="icon-music"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Volume Control -->
+                    <div class="audio-controls">
+                        <i class="fas fa-volume-down text-muted" style="font-size:0.85rem;"></i>
+                        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.01" value="0.6" oninput="setVolume(this.value)">
+                        <i class="fas fa-volume-up text-muted" style="font-size:0.85rem;"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Talk to Someone -->
+            <div class="col-lg-4">
+                <div class="support-card bg-white">
+                    <div class="card-header-custom">
+                        <div class="icon-box icon-chat">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h5 class="mb-0 fw-bold">Talk to Someone</h5>
+                    </div>
+                    <div class="card-body p-4 text-center d-flex flex-column justify-content-center">
+                        <p class="text-secondary mb-4">Sometimes, simply talking about what's on your mind can drastically reduce stress.</p>
+                        
+                        <a href="{{ url_for('ai_chatbot') }}" class="btn btn-warning w-100 fw-bold rounded-pill mb-3 py-2 text-dark border-0" style="background-color: #fca5a5;">
+                            <i class="fas fa-robot me-2"></i>Chat with AI
+                        </a>
+                        
+                        <a href="{{ url_for('doctors_consultation') }}" class="btn btn-outline-secondary w-100 fw-bold rounded-pill py-2">
+                            <i class="fas fa-user-md me-2"></i>Consult a Doctor
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Daily Tips -->
+            <div class="col-lg-4">
+                <div class="support-card bg-white">
+                    <div class="card-header-custom">
+                        <div class="icon-box icon-tips">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <h5 class="mb-0 fw-bold">Daily Tips</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="tip-bullet">
+                            <i class="fas fa-check-circle"></i>
+                            <span class="text-secondary fw-medium">Take short 5-minute breaks every hour.</span>
+                        </div>
+                        <div class="tip-bullet">
+                            <i class="fas fa-check-circle"></i>
+                            <span class="text-secondary fw-medium">Stay hydrated; keep a water bottle nearby.</span>
+                        </div>
+                        <div class="tip-bullet">
+                            <i class="fas fa-check-circle"></i>
+                            <span class="text-secondary fw-medium">Limit caffeine intake, especially after 2 PM.</span>
+                        </div>
+                        <div class="tip-bullet">
+                            <i class="fas fa-check-circle"></i>
+                            <span class="text-secondary fw-medium">Practice gratitude: write down 3 good things daily.</span>
+                        </div>
+                        <div class="tip-bullet">
+                            <i class="fas fa-check-circle"></i>
+                            <span class="text-secondary fw-medium">Disconnect from screens 1 hour before sleeping.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<script>
+// ================================================================
+// Ambient Sound Generator using Web Audio API
+// All sounds are generated procedurally – no external files needed
+// ================================================================
+
+let audioCtx = null;
+let currentTrack = null;   // track id currently playing or null
+let gainNode = null;        // master gain
+let currentNodes = [];      // all running source / oscillator nodes
+let currentVolume = 0.6;
+
+const trackNames = {
+    rain: 'Rain Sounds',
+    ocean: 'Ocean Waves',
+    nature: 'Nature Sounds',
+    music: 'Soft Instrumental'
+};
+
+function getAudioCtx() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    return audioCtx;
+}
+
+// ---------- Stop everything ----------
+function stopAll() {
+    currentNodes.forEach(n => {
+        try { n.stop(); } catch(e) {}
+    });
+    currentNodes = [];
+    if (gainNode) {
+        try { gainNode.disconnect(); } catch(e) {}
+    }
+    gainNode = null;
+}
+
+// ---------- Play / Pause toggle ----------
+function playTrack(id) {
+    if (currentTrack === id) {
+        // Pause
+        stopAll();
+        currentTrack = null;
+        setButtonState(id, false);
+        hideNowPlaying();
+        return;
+    }
+    // Stop previous
+    if (currentTrack) setButtonState(currentTrack, false);
+    stopAll();
+    currentTrack = id;
+
+    const ctx = getAudioCtx();
+    gainNode = ctx.createGain();
+    gainNode.gain.value = currentVolume;
+    gainNode.connect(ctx.destination);
+
+    if (id === 'rain')   startRain(ctx, gainNode);
+    if (id === 'ocean')  startOcean(ctx, gainNode);
+    if (id === 'nature') startNature(ctx, gainNode);
+    if (id === 'music')  startMusic(ctx, gainNode);
+
+    setButtonState(id, true);
+    showNowPlaying(trackNames[id]);
+}
+
+function setVolume(val) {
+    currentVolume = parseFloat(val);
+    if (gainNode) gainNode.gain.value = currentVolume;
+}
+
+function setButtonState(id, playing) {
+    const btn  = document.getElementById('btn-' + id);
+    const icon = document.getElementById('icon-' + id);
+    const track = document.getElementById('track-' + id);
+    if (!btn) return;
+    if (playing) {
+        btn.classList.add('playing');
+        icon.classList.replace('fa-play', 'fa-pause');
+        track.classList.add('active');
+    } else {
+        btn.classList.remove('playing');
+        icon.classList.replace('fa-pause', 'fa-play');
+        track.classList.remove('active');
+    }
+}
+
+function showNowPlaying(name) {
+    const bar   = document.getElementById('nowPlayingBar');
+    const label = document.getElementById('nowPlayingLabel');
+    label.textContent = 'Now Playing: ' + name;
+    bar.classList.remove('hidden');
+    // Animate wave bars
+    ['wb1','wb2','wb3','wb4'].forEach(id => {
+        document.getElementById(id).classList.add('animating');
+    });
+}
+
+function hideNowPlaying() {
+    document.getElementById('nowPlayingBar').classList.add('hidden');
+    ['wb1','wb2','wb3','wb4'].forEach(id => {
+        document.getElementById(id).classList.remove('animating');
+    });
+}
+
+// ============================================================
+// RAIN: filtered noise with amplitude flutter
+// ============================================================
+function startRain(ctx, dest) {
+    // White noise buffer
+    const bufferSize = ctx.sampleRate * 3;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data   = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+    function makeRainLayer(freq, gain) {
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.loop   = true;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type            = 'bandpass';
+        filter.frequency.value = freq;
+        filter.Q.value         = 0.5;
+
+        const g = ctx.createGain();
+        g.gain.value = gain;
+
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(dest);
+        src.start();
+        currentNodes.push(src);
+    }
+
+    makeRainLayer(1000, 0.25);
+    makeRainLayer(400,  0.15);
+    makeRainLayer(2500, 0.10);
+}
+
+// ============================================================
+// OCEAN: low rumble LFO-modulated noise
+// ============================================================
+function startOcean(ctx, dest) {
+    const bufferSize = ctx.sampleRate * 4;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data   = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop   = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type            = 'lowpass';
+    filter.frequency.value = 500;
+
+    // LFO for wave rhythm
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 0.12; // ~one wave every 8 seconds
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.value = 0.35;
+    lfo.connect(lfoGain);
+
+    const waveGain = ctx.createGain();
+    waveGain.gain.value = 0.4;
+    lfoGain.connect(waveGain.gain);
+
+    src.connect(filter);
+    filter.connect(waveGain);
+    waveGain.connect(dest);
+    lfo.start();
+    src.start();
+    currentNodes.push(src, lfo);
+}
+
+// ============================================================
+// NATURE: birds (random sine chirps) + soft breeze
+// ============================================================
+function startNature(ctx, dest) {
+    // Breeze
+    const bufSize = ctx.sampleRate * 3;
+    const buf  = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+    const breeze = ctx.createBufferSource();
+    breeze.buffer = buf;
+    breeze.loop   = true;
+    const bFilter = ctx.createBiquadFilter();
+    bFilter.type            = 'bandpass';
+    bFilter.frequency.value = 800;
+    bFilter.Q.value         = 0.3;
+    const bGain = ctx.createGain();
+    bGain.gain.value = 0.08;
+    breeze.connect(bFilter);
+    bFilter.connect(bGain);
+    bGain.connect(dest);
+    breeze.start();
+    currentNodes.push(breeze);
+
+    // Bird chirps as random oscillator pulses
+    let birdTimer;
+    function chirp() {
+        if (!currentNodes.includes(breeze)) return; // stopped
+        const osc  = ctx.createOscillator();
+        const gEnv = ctx.createGain();
+        osc.type = 'sine';
+        // Random bird freq 1200-4000 Hz
+        const freq1 = 1200 + Math.random() * 2800;
+        const freq2 = freq1 * (0.8 + Math.random() * 0.5);
+        osc.frequency.setValueAtTime(freq1, ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(freq2, ctx.currentTime + 0.12);
+
+        gEnv.gain.setValueAtTime(0, ctx.currentTime);
+        gEnv.gain.linearRampToValueAtTime(0.07, ctx.currentTime + 0.04);
+        gEnv.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.18);
+
+        osc.connect(gEnv);
+        gEnv.connect(dest);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.25);
+        // Next chirp in 0.5-3 seconds
+        birdTimer = setTimeout(chirp, 500 + Math.random() * 2500);
+    }
+    chirp();
+    // Store timer so stopAll can conceptually clear it (we rely on breeze removal check)
+    window._natureBirdTimer = birdTimer;
+}
+
+// ============================================================
+// MUSIC: soft piano-like arpeggios using oscillators
+// ============================================================
+function startMusic(ctx, dest) {
+    // C major pentatonic scale: C4 D4 E4 G4 A4 C5
+    const noteFreqs = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+    const reverb = ctx.createConvolver();
+    // Impulse response (simple exponential decay)
+    const irLen  = ctx.sampleRate * 2;
+    const irBuf  = ctx.createBuffer(2, irLen, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+        const d = irBuf.getChannelData(c);
+        for (let i = 0; i < irLen; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / irLen, 2);
+    }
+    reverb.buffer = irBuf;
+
+    const reverbGain = ctx.createGain();
+    reverbGain.gain.value = 0.4;
+    reverb.connect(reverbGain);
+    reverbGain.connect(dest);
+
+    const dryGain = ctx.createGain();
+    dryGain.gain.value = 0.28;
+    dryGain.connect(dest);
+
+    let noteIndex = 0;
+    let playActive = true;
+
+    function playNote() {
+        if (!playActive) return;
+        const f = noteFreqs[noteIndex % noteFreqs.length];
+        noteIndex++;
+
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.value = f;
+
+        const env = ctx.createGain();
+        const now = ctx.currentTime;
+        env.gain.setValueAtTime(0, now);
+        env.gain.linearRampToValueAtTime(0.9, now + 0.06);
+        env.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+
+        osc.connect(env);
+        env.connect(dryGain);
+        env.connect(reverb);
+        osc.start(now);
+        osc.stop(now + 1.3);
+
+        // Occasionally add a harmony note
+        if (Math.random() > 0.5) {
+            const osc2 = ctx.createOscillator();
+            osc2.type = 'sine';
+            osc2.frequency.value = f * 1.5;
+            const env2 = ctx.createGain();
+            env2.gain.setValueAtTime(0, now);
+            env2.gain.linearRampToValueAtTime(0.4, now + 0.08);
+            env2.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+            osc2.connect(env2);
+            env2.connect(reverb);
+            osc2.start(now);
+            osc2.stop(now + 1.1);
+        }
+
+        setTimeout(playNote, 600 + Math.random() * 500);
+    }
+
+    // Tag so stopAll can stop them
+    window._musicPlayActive = true;
+    // Monkey-patch stopAll to flip flag
+    const origStop = stopAll;
+    window._musicStopCleanup = () => { playActive = false; };
+    playNote();
+}
+
+// Override stopAll to also stop music & nature loops
+const _origStopAll = stopAll;
+function stopAll() {
+    if (window._natureBirdTimer) { clearTimeout(window._natureBirdTimer); }
+    if (window._musicStopCleanup) { window._musicStopCleanup(); window._musicStopCleanup = null; }
+    currentNodes.forEach(n => {
+        try { n.stop(); } catch(e) {}
+    });
+    currentNodes = [];
+    if (gainNode) {
+        try { gainNode.disconnect(); } catch(e) {}
+    }
+    gainNode = null;
+}
+</script>
+{% endblock %}

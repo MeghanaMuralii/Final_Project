@@ -2,56 +2,168 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Welcome | HealthAI Assistant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Sleep Analysis System</title>
+    <!-- Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        body { 
-            background: #0a2647; 
-            color: white; 
-            height: 100vh; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            font-family: 'Poppins', sans-serif; 
+        :root {
+            --bg-color: #030816;
+            --accent-primary: #4f46e5;
+            --accent-secondary: #06b6d4;
+            --text-main: #f8fafc;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
             margin: 0;
         }
-        .hero-section { text-align: center; }
-        .btn-start { 
-            background: #0d6efd; 
-            color: white; 
-            padding: 15px 45px; 
-            border-radius: 50px; 
-            text-decoration: none; 
-            font-weight: bold; 
-            font-size: 1.25rem; 
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.4);
+
+        /* Animated Background Elements */
+        .blob {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            filter: blur(80px);
+            border-radius: 50%;
+            z-index: -1;
+            opacity: 0.15;
+            animation: move 20s infinite alternate;
         }
-        .btn-start:hover { 
-            background: #198754; 
-            color: white; 
-            transform: translateY(-3px); 
-            box-shadow: 0 6px 20px rgba(25, 135, 84, 0.5);
+
+        @keyframes move {
+            from { transform: translate(-20%, -20%) scale(1); }
+            to { transform: translate(20%, 20%) scale(1.1); }
+        }
+
+        .container-hero {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            padding: 4rem;
+            text-align: center;
+            max-width: 900px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+        }
+
+        p.lead {
+            color: #94a3b8;
+            font-size: 1.25rem;
+            max-width: 600px;
+            margin: 0 auto 3rem;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+        }
+
+        .btn-premium {
+            padding: 1rem 2.5rem;
+            border-radius: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-login {
+            background: var(--text-main);
+            color: var(--bg-color);
+        }
+
+        .btn-login:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 255, 255, 0.1);
+            background: #fff;
+        }
+
+        .btn-signup {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .btn-signup:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+            filter: brightness(1.1);
+        }
+
+        .footer-note {
+            margin-top: 3rem;
+            color: #475569;
+            font-size: 0.875rem;
+        }
+
+        .footer-note code {
+            color: #94a3b8;
+            background: rgba(255,255,255,0.05);
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
         }
     </style>
 </head>
 <body>
-    <div class="hero-section">
-        <h1 class="display-3 fw-bold mb-4 text-white">Smart Health Analysis System</h1>
-        <p class="lead mb-5 px-4">Utilizing Advanced Machine Learning to Predict Sleep Quality and Lifestyle Stress.</p>
+    <div class="blob"></div>
+    
+    <div class="container-hero">
         <div class="mb-4">
-            <a href="/dashboard" class="btn-start me-3">Go to AI Dashboard →</a>
-            <a href="/login" class="btn-start me-3" style="background: #6c757d;">Login</a>
-            <a href="/register" class="btn-start me-3" style="background: #198754;">Sign Up</a>
-            <a href="/admin/login" class="btn-start me-3" style="background: #dc3545;">Admin Login</a>
-            <a href="/admin/test" class="btn-start" style="background: #ff6b35;">Quick Admin Access</a>
+            <i class="fas fa-moon fa-3x text-info mb-3"></i>
         </div>
-        <div class="mt-3">
-            <small class="text-muted">
-                Admin: admin / admin123 | User: john_doe / password123
-            </small>
+        <h1 class="display-3">Smart Sleep Analysis System</h1>
+        <p class="lead">Harness the power of AI to decode your sleep patterns and optimize your daily wellness journey.</p>
+        
+        <div class="auth-buttons">
+            <a href="/login" class="btn-premium btn-login">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+            <a href="/register" class="btn-premium btn-signup">
+                <i class="fas fa-user-plus"></i> Sign Up
+            </a>
+        </div>
+
+        <div class="footer-note">
+            Testing Credentials: <code>admin / admin123</code> | <code>john_doe / password123</code>
         </div>
     </div>
+
+    <!-- Script to ensure smooth transitions -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
-</html>
+</html>

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>{% block title %}Intelligent Wellness Analysis{% endblock %}</title>
@@ -8,31 +9,36 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        :root { 
-            --dark-blue: #0a2647; 
-            --primary-blue: #0d6efd; 
+        :root {
+            --dark-blue: #0a2647;
+            --primary-blue: #0d6efd;
             --light-blue: #e7f1ff;
         }
-        body { 
-            font-family: 'Poppins', sans-serif; 
+
+        body {
+            font-family: 'Poppins', sans-serif;
             background-color: #f4f7f6;
             margin: 0;
             padding: 0;
         }
+
         .navbar-custom {
             background: var(--dark-blue);
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
             padding: 1rem 0;
         }
+
         .navbar-brand {
             font-weight: 600;
             font-size: 1.5rem;
         }
+
         .user-info {
             display: flex;
             align-items: center;
             gap: 15px;
         }
+
         .user-avatar {
             width: 40px;
             height: 40px;
@@ -44,35 +50,42 @@
             color: white;
             font-weight: 600;
         }
+
         .content-wrapper {
             padding-top: 80px;
         }
+
         .page-header {
             background: white;
             padding: 30px 0;
             margin-bottom: 30px;
             border-bottom: 1px solid #e0e0e0;
         }
+
         .page-title {
             font-size: 2rem;
             font-weight: 600;
             color: var(--dark-blue);
             margin-bottom: 10px;
         }
+
         .page-subtitle {
             color: #6c757d;
             font-size: 1.1rem;
         }
+
         .card {
             border: none;
             border-radius: 15px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
+
         .card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
         }
+
         .btn-primary-custom {
             background: var(--primary-blue);
             border: none;
@@ -81,29 +94,64 @@
             font-weight: 500;
             transition: all 0.3s ease;
         }
+
         .btn-primary-custom:hover {
             background: #0b5ed7;
             transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
         }
+
         .stats-card {
             background: linear-gradient(135deg, var(--primary-blue), #0a58ca);
             color: white;
             border-radius: 15px;
             padding: 25px;
         }
+
         .stats-number {
             font-size: 2.5rem;
             font-weight: 700;
             margin-bottom: 5px;
         }
+
         .stats-label {
             font-size: 1rem;
             opacity: 0.9;
         }
+
+        /* ── Floating Chat Button ──────────────────────── */
+        .floating-chat-btn {
+            position: fixed;
+            bottom: 90px;
+            right: 30px;
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            padding: 14px 24px;
+            border-radius: 50px;
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .floating-chat-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(124, 58, 237, 0.5);
+            color: white;
+        }
+
+        .floating-chat-btn i {
+            font-size: 1.3rem;
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
+
 <body>
     <!-- Include Sidebar -->
     {% include 'sidebar.html' %}
@@ -124,9 +172,9 @@
                         </span>
                     </div>
                     <div class="user-info">
-                        <span class="text-white">Welcome, {{ session.get('user_name', 'User') }}</span>
+                        <span class="text-white">Welcome, {{ current_user.full_name }}</span>
                         <div class="user-avatar">
-                            {{ session.get('user_name', 'U')[0].upper() }}
+                            {{ current_user.full_name[0].upper() }}
                         </div>
                     </div>
                 </div>
@@ -135,29 +183,36 @@
 
         <!-- Page Content -->
         <div class="content-wrapper">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="container mt-3">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'success' if category == 'success' else 'danger' if category == 'error' else 'info' }} alert-dismissible fade show shadow-sm" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
             {% block content %}{% endblock %}
         </div>
     </div>
 
-    <!-- Bootstrap JS -->
+    <!-- Floating AI Chat Button -->
+    <a href="{{ url_for('ai_chatbot') }}" class="floating-chat-btn" title="Chat with AI">
+        <i class="fas fa-robot"></i>
+        <span>Need help? Chat with AI</span>
+    </a>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- Mobile Menu Toggle -->
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const mobileMenuToggle = document.getElementById('mobileMenuToggle');
-            const sidebar = document.getElementById('sidebar');
-            const mobileOverlay = document.querySelector('.mobile-overlay');
-            
-            if (mobileMenuToggle) {
-                mobileMenuToggle.addEventListener('click', function() {
-                    sidebar.classList.toggle('mobile-open');
-                    mobileOverlay.classList.toggle('show');
-                });
-            }
+        // Mobile sidebar toggle
+        document.getElementById('mobileMenuToggle')?.addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('active');
         });
     </script>
-    
     {% block extra_js %}{% endblock %}
 </body>
+
 </html>

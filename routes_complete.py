@@ -32,7 +32,7 @@ def login():
                 return redirect(next_page)
             
             if user.is_admin():
-                return redirect(url_for('admin.admin_dashboard'))
+                return redirect(url_for('main.dashboard'))
             else:
                 return redirect(url_for('main.dashboard'))
         else:
@@ -185,73 +185,8 @@ def predict():
 @admin_bp.route('/admin/dashboard')
 @admin_required
 def admin_dashboard():
-    """Admin dashboard with analytics."""
-    
-    # Get all analysis records
-    analyses = UserAnalysis.query.all()
-    
-    # Calculate summary statistics
-    total_analyses = len(analyses)
-    high_stress_count = len([a for a in analyses if a.stress_level == 'High'])
-    sleep_disorder_count = len([a for a in analyses if a.determine_sleep_disorder() != 'Normal Sleep Pattern'])
-    low_sleep_quality_count = len([a for a in analyses if a.sleep_quality <= 4])
-    
-    # Prepare data for charts
-    stress_level_data = [
-        len([a for a in analyses if a.stress_level == 'Low']),
-        len([a for a in analyses if a.stress_level == 'Medium']),
-        len([a for a in analyses if a.stress_level == 'High'])
-    ]
-    
-    sleep_disorder_data = [
-        len([a for a in analyses if a.determine_sleep_disorder() == 'Normal Sleep Pattern']),
-        len([a for a in analyses if a.determine_sleep_disorder() != 'Normal Sleep Pattern'])
-    ]
-    
-    sleep_quality_data = [
-        len([a for a in analyses if a.sleep_quality <= 4]),
-        len([a for a in analyses if a.sleep_quality > 4])
-    ]
-    
-    # Last 7 days data
-    end_date = datetime.utcnow()
-    start_date = end_date - timedelta(days=7)
-    recent_analyses = [a for a in analyses if a.created_at >= start_date]
-    
-    # Generate last 7 days labels and data
-    last_7_days_labels = []
-    last_7_days_data = []
-    
-    for i in range(7):
-        date = end_date - timedelta(days=6-i)
-        date_str = date.strftime('%b %d')
-        last_7_days_labels.append(date_str)
-        
-        # Count analyses for this date
-        day_count = len([a for a in recent_analyses 
-                       if a.created_at.date() == date.date()])
-        last_7_days_data.append(day_count)
-    
-    # Enhanced user details with disorders and risk levels
-    user_details = []
-    for analysis in analyses:
-        try:
-            user_details.append(analysis.to_dict())
-        except Exception as e:
-            print(f"Error processing analysis {analysis.id}: {e}")
-            continue
-    
-    return render_template('admin_dashboard.html',
-                       total_analyses=total_analyses,
-                       high_stress_count=high_stress_count,
-                       sleep_disorder_count=sleep_disorder_count,
-                       low_sleep_quality_count=low_sleep_quality_count,
-                       stress_level_data=stress_level_data,
-                       sleep_disorder_data=sleep_disorder_data,
-                       sleep_quality_data=sleep_quality_data,
-                       last_7_days_labels=last_7_days_labels,
-                       last_7_days_data=last_7_days_data,
-                       user_details=user_details)
+    """Admin dashboard with analytics (DEPRECATED: redirects to main dashboard)."""
+    return redirect(url_for('main.dashboard'))
 
 @admin_bp.route('/admin/export-all-analyses-pdf')
 @admin_required
@@ -302,7 +237,7 @@ def export_all_analyses_pdf():
     except Exception as e:
         print(f"Admin PDF generation error: {e}")
         flash('Error generating admin report. Please try again.', 'error')
-        return redirect(url_for('admin.admin_dashboard'))
+        return redirect(url_for('main.dashboard'))
 
 # User PDF Report Route
 @main_bp.route('/report/pdf/<int:analysis_id>')

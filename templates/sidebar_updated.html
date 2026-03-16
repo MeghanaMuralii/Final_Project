@@ -19,12 +19,6 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a href="{{ url_for('sleep_analysis') }}" class="nav-link {{ 'active' if request.endpoint == 'sleep_analysis' else '' }}">
-                    <i class="fas fa-bed nav-icon"></i>
-                    <span class="nav-text">Check Sleep Analysis</span>
-                </a>
-            </li>
-            <li class="nav-item">
                 <a href="{{ url_for('doctors_consultation') }}" class="nav-link {{ 'active' if request.endpoint == 'doctors_consultation' else '' }}">
                     <i class="fas fa-user-md nav-icon"></i>
                     <span class="nav-text">Doctors Consultation</span>
@@ -37,12 +31,6 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a href="{{ url_for('sleep_videos') }}" class="nav-link {{ 'active' if request.endpoint == 'sleep_videos' else '' }}">
-                    <i class="fas fa-video nav-icon"></i>
-                    <span class="nav-text">Sleep Based Videos</span>
-                </a>
-            </li>
-            <li class="nav-item">
                 <a href="{{ url_for('stress_prediction') }}" class="nav-link {{ 'active' if request.endpoint == 'stress_prediction' else '' }}">
                     <i class="fas fa-brain nav-icon"></i>
                     <span class="nav-text">Stress Prediction</span>
@@ -52,19 +40,7 @@
             <!-- Role-based navigation -->
             {% if current_user.is_authenticated %}
                 {% if current_user.is_admin() %}
-                <li class="nav-item">
-                    <a href="{{ url_for('admin_dashboard') }}" class="nav-link {{ 'active' if request.endpoint == 'admin_dashboard' else '' }}">
-                        <i class="fas fa-shield-alt nav-icon"></i>
-                        <span class="nav-text">Admin Dashboard</span>
-                    </a>
-                </li>
-                {% else %}
-                <li class="nav-item">
-                    <a href="{{ url_for('download_my_report') }}" class="nav-link">
-                        <i class="fas fa-file-pdf nav-icon"></i>
-                        <span class="nav-text">My Report</span>
-                    </a>
-                </li>
+
                 {% endif %}
             {% endif %}
             

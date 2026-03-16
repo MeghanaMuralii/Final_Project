@@ -16,6 +16,7 @@
 
     <div class="container">
         <div class="row g-4">
+            {% for doctor in doctors %}
             <div class="col-lg-4 col-md-6">
                 <div class="card p-4 h-100">
                     <div class="text-center mb-3">
@@ -23,54 +24,81 @@
                             <i class="fas fa-user-md"></i>
                         </div>
                     </div>
-                    <h5 class="text-center">Dr. R. Nair</h5>
-                    <p class="text-center text-muted">Neurologist</p>
-                    <p class="text-center">Specializes in sleep disorders and neurological conditions affecting sleep patterns.</p>
+                    <h5 class="text-center">{{ doctor.name }}</h5>
+                    <p class="text-center text-muted">{{ doctor.specialization }}</p>
+                    <p class="text-center">{{ doctor.description or '' }}</p>
+
                     <div class="text-center">
-                        <button class="btn btn-primary-custom">
+                        <button class="btn btn-primary-custom book-btn"
+                            data-doctor="{{ doctor.name }}"
+                            data-specialty="{{ doctor.specialization }}">
                             <i class="fas fa-calendar me-2"></i>Book Appointment
                         </button>
                     </div>
                 </div>
             </div>
-            
-            <div class="col-lg-4 col-md-6">
-                <div class="card p-4 h-100">
-                    <div class="text-center mb-3">
-                        <div class="user-avatar mx-auto" style="width: 80px; height: 80px; font-size: 2rem;">
-                            <i class="fas fa-user-md"></i>
-                        </div>
-                    </div>
-                    <h5 class="text-center">Dr. Sarah Johnson</h5>
-                    <p class="text-center text-muted">Sleep Specialist</p>
-                    <p class="text-center">Expert in sleep medicine and therapy for various sleep disorders.</p>
-                    <div class="text-center">
-                        <button class="btn btn-primary-custom">
-                            <i class="fas fa-calendar me-2"></i>Book Appointment
-                        </button>
-                    </div>
-                </div>
+            {% else %}
+            <div class="col-12 text-center py-5 text-muted">
+                <i class="fas fa-user-md fa-3x mb-3"></i>
+                <p>No doctors available at the moment. Please check back later.</p>
             </div>
-            
-            <div class="col-lg-4 col-md-6">
-                <div class="card p-4 h-100">
-                    <div class="text-center mb-3">
-                        <div class="user-avatar mx-auto" style="width: 80px; height: 80px; font-size: 2rem;">
-                            <i class="fas fa-user-md"></i>
-                        </div>
+            {% endfor %}
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card p-4">
+                    <h4 class="mb-4"><i class="fas fa-notes-medical me-2 text-primary"></i>My Appointments</h4>
+
+                    {% if appointments %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Doctor</th>
+                                    <th>Specialization</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Mode</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appt in appointments %}
+                                <tr>
+                                    <td class="fw-bold">{{ appt.doctor_name }}</td>
+                                    <td>{{ appt.specialization }}</td>
+                                    <td>{{ appt.appointment_date }}</td>
+                                    <td>{{ appt.appointment_time }}</td>
+                                    <td>
+                                        <span
+                                            class="badge {% if appt.mode == 'Online' %}bg-info text-dark{% else %}bg-secondary{% endif %}">{{
+                                            appt.mode }}</span>
+                                    </td>
+                                    <td>
+                                        <form action="{{ url_for('cancel_appointment', appointment_id=appt.id) }}"
+                                            method="POST" class="d-inline"
+                                            onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"><i
+                                                    class="fas fa-times me-1"></i>Cancel</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
                     </div>
-                    <h5 class="text-center">Dr. Michael Chen</h5>
-                    <p class="text-center text-muted">Psychologist</p>
-                    <p class="text-center">Specializes in stress management and mental health affecting sleep quality.</p>
-                    <div class="text-center">
-                        <button class="btn btn-primary-custom">
-                            <i class="fas fa-calendar me-2"></i>Book Appointment
-                        </button>
+                    {% else %}
+                    <div class="text-center py-5 text-muted bg-light rounded">
+                        <i class="fas fa-calendar-times fs-2 mb-3"></i>
+                        <h5>No appointments yet</h5>
+                        <p>Book a consultation with our specialists above.</p>
                     </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
-        
+
         <div class="row mt-4">
             <div class="col-12">
                 <div class="card p-4">
@@ -94,4 +122,119 @@
         </div>
     </div>
 </div>
+
+<!-- Appointment Booking Modal -->
+<div class="modal fade" id="appointmentModal" tabindex="-1" aria-labelledby="appointmentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="appointmentModalLabel"><i class="fas fa-calendar-check me-2"></i>Book
+                    Appointment</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('book_appointment') }}" method="POST">
+                <div class="modal-body p-4">
+                    <!-- Read-only Doctor Info -->
+                    <div class="row mb-4 bg-light p-3 rounded">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">Selected Doctor</label>
+                            <input type="text" class="form-control bg-white" id="modalDoctorName" name="doctor_name"
+                                readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">Specialization</label>
+                            <input type="text" class="form-control bg-white" id="modalSpecialization"
+                                name="specialization" readonly>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <!-- Patient Info -->
+                        <div class="col-md-6">
+                            <label class="form-label">Patient Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="patient_name"
+                                value="{{ current_user.full_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" name="phone" pattern="[0-9]{10}"
+                                placeholder="10-digit mobile number" required>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" name="email" value="{{ current_user.email }}"
+                                required>
+                        </div>
+
+                        <!-- Appointment Details -->
+                        <div class="col-md-4">
+                            <label class="form-label">Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" name="appointment_date" id="appointmentDate"
+                                required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Time <span class="text-danger">*</span></label>
+                            <input type="time" class="form-control" name="appointment_time" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Mode of Consultation <span class="text-danger">*</span></label>
+                            <select class="form-select" name="mode" required>
+                                <option value="Online">Online Video Call</option>
+                                <option value="Offline">In-Person Clinic Visit</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label">Reason for Consultation / Symptoms <span
+                                    class="text-danger">*</span></label>
+                            <textarea class="form-control" name="reason" rows="3"
+                                placeholder="Briefly describe your sleep issues or symptoms..." required></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4"><i class="fas fa-check-circle me-2"></i>Confirm
+                        Booking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Initialize Modal via Bootstrap JS API to guarantee it displays
+        var appointmentModalEl = document.getElementById('appointmentModal');
+        var appointmentModal = new bootstrap.Modal(appointmentModalEl, {
+            keyboard: true
+        });
+
+        // Manually bind the Book Appointment buttons
+        const bookButtons = document.querySelectorAll('.book-btn');
+        bookButtons.forEach(button => {
+            button.addEventListener('click', function (e) {
+                e.preventDefault();
+                // Extract info from data-* attributes
+                const doctorName = this.getAttribute('data-doctor');
+                const specialization = this.getAttribute('data-specialty');
+
+                // Update the modal's inputs
+                document.getElementById('modalDoctorName').value = doctorName;
+                document.getElementById('modalSpecialization').value = specialization;
+
+                // Show the modal
+                appointmentModal.show();
+            });
+        });
+
+        // Set min date for appointment to today
+        const dateInput = document.getElementById('appointmentDate');
+        if (dateInput) {
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.setAttribute('min', today);
+        }
+    });
+</script>
 {% endblock %}

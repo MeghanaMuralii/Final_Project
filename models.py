@@ -13,6 +13,9 @@ class User(UserMixin, db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
     full_name = db.Column(db.String(100), nullable=False)
+    phone = db.Column(db.String(20), nullable=True)
+    date_of_birth = db.Column(db.String(20), nullable=True)
+    bio = db.Column(db.Text, nullable=True)
     role = db.Column(db.String(20), default='user')  # admin, user
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -109,3 +112,40 @@ class UserAnalysis(db.Model):
             'risk_level': self.determine_risk_level(),
             'created_at': self.created_at.isoformat() if self.created_at else None
         }
+
+class Appointment(db.Model):
+    __tablename__ = 'appointments'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    patient_name = db.Column(db.String(100), nullable=False)
+    email = db.Column(db.String(120), nullable=False)
+    phone = db.Column(db.String(20), nullable=False)
+    doctor_name = db.Column(db.String(100), nullable=False)
+    specialization = db.Column(db.String(100), nullable=False)
+    appointment_date = db.Column(db.String(20), nullable=False)
+    appointment_time = db.Column(db.String(20), nullable=False)
+    reason = db.Column(db.Text, nullable=False)
+    mode = db.Column(db.String(20), nullable=False) # Online / Offline
+    status = db.Column(db.String(20), default='Pending') # Pending / Confirmed / Cancelled
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    # Relationship to user
+    user = db.relationship('User', backref=db.backref('appointments', lazy=True))
+    
+    def __repr__(self):
+        return f'<Appointment {self.id} - {self.patient_name} with {self.doctor_name}>'
+
+class Doctor(db.Model):
+    __tablename__ = 'doctors'
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(150), nullable=False)
+    specialization = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.Text, nullable=True)
+    available_online = db.Column(db.Boolean, default=True)
+    available_offline = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def __repr__(self):
+        return f'<Doctor {self.name} - {self.specialization}>'

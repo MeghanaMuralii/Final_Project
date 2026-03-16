@@ -1,0 +1,303 @@
+{% extends "base_with_sidebar.html" %}
+
+{% block title %}Manage Doctors - Admin{% endblock %}
+{% block page_title %}Manage Doctors{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-banner {
+        background: linear-gradient(135deg, #0f172a, #1e3a5f);
+        border-radius: 16px;
+        padding: 28px 32px;
+        color: white;
+        margin-bottom: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+    .page-banner h3 { font-weight: 700; margin: 0; }
+    .page-banner p  { opacity: 0.7; margin: 4px 0 0; font-size: 0.9rem; }
+
+    .doctor-table th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px; color: #64748b; border-top: none; }
+    .doctor-table td { vertical-align: middle; }
+    .avatar-sm {
+        width: 42px; height: 42px; border-radius: 50%;
+        background: linear-gradient(135deg, #3b82f6, #1e40af);
+        display: flex; align-items: center; justify-content: center;
+        color: white; font-size: 1.1rem;
+    }
+    .badge-mode { font-size: 0.72rem; padding: 4px 9px; border-radius: 20px; }
+    .mode-online  { background: #d1fae5; color: #065f46; }
+    .mode-offline { background: #e0e7ff; color: #3730a3; }
+    .mode-both    { background: #fef3c7; color: #92400e; }
+
+    .action-btns .btn { padding: 5px 12px; font-size: 0.8rem; border-radius: 8px; }
+
+    .modal-header-custom {
+        background: linear-gradient(135deg, #0f172a, #1e3a5f);
+        color: white;
+        border-radius: 12px 12px 0 0;
+    }
+    .form-label { font-size: 0.85rem; font-weight: 600; color: #374151; }
+    .form-control, .form-check-input { border-radius: 8px; }
+    .summary-card {
+        background: white;
+        border-radius: 14px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+        padding: 20px 24px;
+        display: flex; align-items: center; gap: 16px;
+    }
+    .summary-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="container pb-5">
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for cat, msg in messages %}
+            <div class="alert alert-{{ 'success' if cat == 'success' else 'danger' }} alert-dismissible fade show rounded-3 mb-3" role="alert">
+                <i class="fas fa-{{ 'check-circle' if cat == 'success' else 'exclamation-circle' }} me-2"></i>{{ msg }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Banner -->
+        <div class="page-banner">
+            <div>
+                <h3><i class="fas fa-user-md me-2"></i>Manage Doctors</h3>
+                <p>Add, edit or remove doctors available for patient consultations.</p>
+            </div>
+            <button class="btn btn-light fw-bold rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#addDoctorModal">
+                <i class="fas fa-plus me-2"></i>Add New Doctor
+            </button>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="summary-card">
+                    <div class="summary-icon" style="background:#dbeafe;color:#2563eb;"><i class="fas fa-user-md"></i></div>
+                    <div>
+                        <div class="fw-bold fs-4">{{ doctors|length }}</div>
+                        <div class="text-muted" style="font-size:0.83rem;">Total Doctors</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="summary-card">
+                    <div class="summary-icon" style="background:#d1fae5;color:#065f46;"><i class="fas fa-laptop-medical"></i></div>
+                    <div>
+                        <div class="fw-bold fs-4">{{ doctors|selectattr('available_online')|list|length }}</div>
+                        <div class="text-muted" style="font-size:0.83rem;">Available Online</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="summary-card">
+                    <div class="summary-icon" style="background:#fce7f3;color:#9d174d;"><i class="fas fa-hospital"></i></div>
+                    <div>
+                        <div class="fw-bold fs-4">{{ doctors|selectattr('available_offline')|list|length }}</div>
+                        <div class="text-muted" style="font-size:0.83rem;">Available In-Clinic</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Doctors Table -->
+        <div class="card border-0 shadow-sm" style="border-radius:16px; overflow:hidden;">
+            <div class="card-body p-0">
+                {% if doctors %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 doctor-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Doctor</th>
+                                <th>Specialization</th>
+                                <th>Availability</th>
+                                <th>Description</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doctor in doctors %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="avatar-sm"><i class="fas fa-user-md"></i></div>
+                                        <span class="fw-semibold">{{ doctor.name }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border" style="font-size:0.8rem;">{{ doctor.specialization }}</span>
+                                </td>
+                                <td>
+                                    {% if doctor.available_online and doctor.available_offline %}
+                                        <span class="badge-mode mode-both">Online &amp; Offline</span>
+                                    {% elif doctor.available_online %}
+                                        <span class="badge-mode mode-online">Online</span>
+                                    {% elif doctor.available_offline %}
+                                        <span class="badge-mode mode-offline">In-Clinic</span>
+                                    {% else %}
+                                        <span class="badge-mode" style="background:#f1f5f9;color:#94a3b8;">Unavailable</span>
+                                    {% endif %}
+                                </td>
+                                <td style="max-width:280px;font-size:0.83rem;color:#64748b;">
+                                    {{ doctor.description[:90] + '…' if doctor.description and doctor.description|length > 90 else (doctor.description or '—') }}
+                                </td>
+                                <td class="text-center">
+                                    <div class="action-btns d-flex justify-content-center gap-2">
+                                        <button class="btn btn-outline-primary btn-sm"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#editModal{{ doctor.id }}">
+                                            <i class="fas fa-edit me-1"></i>Edit
+                                        </button>
+                                        <button class="btn btn-outline-danger btn-sm"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteModal{{ doctor.id }}">
+                                            <i class="fas fa-trash me-1"></i>Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-user-md fa-3x text-muted mb-3"></i>
+                    <p class="text-muted mb-3">No doctors added yet.</p>
+                    <button class="btn btn-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#addDoctorModal">
+                        <i class="fas fa-plus me-2"></i>Add First Doctor
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div><!-- /container -->
+</div><!-- /container-fluid -->
+
+<!-- ===== ADD DOCTOR MODAL ===== -->
+<div class="modal fade" id="addDoctorModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:14px; overflow:hidden; border:none;">
+            <div class="modal-header modal-header-custom px-4 py-3">
+                <h5 class="modal-title fw-bold"><i class="fas fa-user-md me-2"></i>Add New Doctor</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('add_doctor') }}">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g. Dr. John Smith" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Specialization <span class="text-danger">*</span></label>
+                        <input type="text" name="specialization" class="form-control" placeholder="e.g. Neurologist" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="3" placeholder="Brief overview of expertise..."></textarea>
+                    </div>
+                    <label class="form-label d-block mb-2">Availability</label>
+                    <div class="d-flex gap-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="available_online" id="add_online" checked>
+                            <label class="form-check-label" for="add_online">Online</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="available_offline" id="add_offline" checked>
+                            <label class="form-check-label" for="add_offline">In-Clinic</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 px-4 pb-4">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">
+                        <i class="fas fa-plus me-2"></i>Add Doctor
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ===== EDIT & DELETE MODALS PER DOCTOR ===== -->
+{% for doctor in doctors %}
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal{{ doctor.id }}" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:14px; overflow:hidden; border:none;">
+            <div class="modal-header modal-header-custom px-4 py-3">
+                <h5 class="modal-title fw-bold"><i class="fas fa-edit me-2"></i>Edit Doctor</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('edit_doctor', doctor_id=doctor.id) }}">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ doctor.name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Specialization</label>
+                        <input type="text" name="specialization" class="form-control" value="{{ doctor.specialization }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="3">{{ doctor.description or '' }}</textarea>
+                    </div>
+                    <label class="form-label d-block mb-2">Availability</label>
+                    <div class="d-flex gap-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="available_online" id="edit_online{{ doctor.id }}" {{ 'checked' if doctor.available_online }}>
+                            <label class="form-check-label" for="edit_online{{ doctor.id }}">Online</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="available_offline" id="edit_offline{{ doctor.id }}" {{ 'checked' if doctor.available_offline }}>
+                            <label class="form-check-label" for="edit_offline{{ doctor.id }}">In-Clinic</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 px-4 pb-4">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">
+                        <i class="fas fa-save me-2"></i>Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal{{ doctor.id }}" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content" style="border-radius:14px; overflow:hidden; border:none;">
+            <div class="modal-body text-center p-4">
+                <div class="mb-3" style="width:56px;height:56px;background:#fee2e2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto;">
+                    <i class="fas fa-trash text-danger fa-lg"></i>
+                </div>
+                <h6 class="fw-bold mb-1">Delete Doctor?</h6>
+                <p class="text-muted mb-4" style="font-size:0.85rem;">
+                    Remove <strong>{{ doctor.name }}</strong> from the system?<br>This cannot be undone.
+                </p>
+                <div class="d-flex gap-2 justify-content-center">
+                    <button class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <form method="POST" action="{{ url_for('delete_doctor', doctor_id=doctor.id) }}">
+                        <button type="submit" class="btn btn-danger rounded-pill px-4">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}

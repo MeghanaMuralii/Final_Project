@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 import io
 
 # Import updated models and PDF generator
-from models import db, User, UserAnalysis
+from models import db, User, UserAnalysis, Appointment, Doctor
 from pdf_generator import PDFReportGenerator
 
 app = Flask(__name__)
@@ -161,11 +161,10 @@ def login():
             
             # Redirect based on role
             if user.is_admin():
-                return redirect(url_for('admin_dashboard'))
+                return redirect(url_for('dashboard'))
             else:
                 return redirect(url_for('dashboard'))
         else:
-            flash('Invalid username or password. Please try again.', 'error')
             return render_template('login.html', error='Invalid username or password')
     
     return render_template('login.html')
@@ -177,44 +176,15 @@ def admin_login():
         username = request.form.get('username')
         password = request.form.get('password')
         
-        print(f"DEBUG: Admin login attempt - Username: '{username}', Password provided: {'Yes' if password else 'No'}")
+        # Check credentials against database
+        user = User.query.filter_by(username=username).first()
         
-        # Simple hardcoded admin login for testing
-        if username == 'admin' and password == 'admin123':
-            print("DEBUG: Admin credentials matched!")
-            # Create a simple admin user object
-            class SimpleAdmin:
-                def __init__(self):
-                    self.id = 1
-                    self.username = 'admin'
-                    self.full_name = 'System Administrator'
-                    self.role = 'admin'
-                    self.is_active = True
-                
-                def is_admin(self):
-                    return True
-                
-                def check_password(self, pwd):
-                    return pwd == 'admin123'
-                
-                def get_id(self):
-                    return str(self.id)
-                
-                def is_authenticated(self):
-                    return True
-                
-                def is_active(self):
-                    return True
-            
-            admin_user = SimpleAdmin()
-            login_user(admin_user)
+        if user and user.check_password(password) and user.is_admin():
+            login_user(user)
             flash('Welcome Admin!', 'success')
-            print("DEBUG: Admin logged in successfully, redirecting to dashboard")
-            return redirect(url_for('admin_dashboard'))
+            return redirect(url_for('dashboard'))
         else:
-            print(f"DEBUG: Admin credentials failed - Username: '{username}', Password: '{password}'")
-            flash('Invalid admin credentials!', 'error')
-            return render_template('admin_login.html', error='Invalid credentials')
+            return render_template('admin_login.html', error='Invalid admin credentials')
     
     return render_template('admin_login.html')
 
@@ -232,17 +202,124 @@ def dashboard():
     """The AI Analysis Dashboard triggered by the 'switch'."""
     return render_template('dashboard_with_sidebar.html')
 
-@app.route('/sleep-analysis')
-@login_required
-def sleep_analysis():
-    """Sleep Analysis Page"""
-    return render_template('sleep_analysis.html')
 
 @app.route('/doctors-consultation')
 @login_required
 def doctors_consultation():
     """Doctors Consultation Page"""
-    return render_template('doctors_consultation.html')
+    # Seed default doctors if the table is empty
+    if Doctor.query.count() == 0:
+        defaults = [
+            Doctor(name='Dr. R. Nair', specialization='Neurologist',
+                   description='Specializes in sleep disorders and neurological conditions affecting sleep patterns.'),
+            Doctor(name='Dr. Sarah Johnson', specialization='Sleep Specialist',
+                   description='Expert in sleep medicine and therapy for various sleep disorders.'),
+            Doctor(name='Dr. Michael Chen', specialization='Psychologist',
+                   description='Specializes in stress management and mental health affecting sleep quality.'),
+        ]
+        db.session.bulk_save_objects(defaults)
+        db.session.commit()
+
+    doctors = Doctor.query.order_by(Doctor.created_at.asc()).all()
+    appointments = Appointment.query.filter_by(user_id=current_user.id).order_by(Appointment.created_at.desc()).all()
+    return render_template('doctors_consultation.html', appointments=appointments, doctors=doctors)
+
+# ---------- ADMIN: Manage Doctors ----------
+@app.route('/admin/manage-doctors')
+@login_required
+@admin_required
+def manage_doctors():
+    """Admin page to view, add, edit, delete doctors."""
+    doctors = Doctor.query.order_by(Doctor.created_at.desc()).all()
+    return render_template('manage_doctors.html', doctors=doctors)
+
+@app.route('/admin/manage-doctors/add', methods=['POST'])
+@login_required
+@admin_required
+def add_doctor():
+    name = request.form.get('name', '').strip()
+    specialization = request.form.get('specialization', '').strip()
+    description = request.form.get('description', '').strip()
+    available_online = bool(request.form.get('available_online'))
+    available_offline = bool(request.form.get('available_offline'))
+    if not name or not specialization:
+        flash('Doctor name and specialization are required.', 'error')
+        return redirect(url_for('manage_doctors'))
+    doctor = Doctor(name=name, specialization=specialization, description=description,
+                    available_online=available_online, available_offline=available_offline)
+    db.session.add(doctor)
+    db.session.commit()
+    flash(f'Doctor "{name}" added successfully.', 'success')
+    return redirect(url_for('manage_doctors'))
+
+@app.route('/admin/manage-doctors/edit/<int:doctor_id>', methods=['POST'])
+@login_required
+@admin_required
+def edit_doctor(doctor_id):
+    doctor = Doctor.query.get_or_404(doctor_id)
+    doctor.name = request.form.get('name', doctor.name).strip()
+    doctor.specialization = request.form.get('specialization', doctor.specialization).strip()
+    doctor.description = request.form.get('description', '').strip()
+    doctor.available_online = bool(request.form.get('available_online'))
+    doctor.available_offline = bool(request.form.get('available_offline'))
+    db.session.commit()
+    flash(f'Doctor "{doctor.name}" updated successfully.', 'success')
+    return redirect(url_for('manage_doctors'))
+
+@app.route('/admin/manage-doctors/delete/<int:doctor_id>', methods=['POST'])
+@login_required
+@admin_required
+def delete_doctor(doctor_id):
+    doctor = Doctor.query.get_or_404(doctor_id)
+    name = doctor.name
+    db.session.delete(doctor)
+    db.session.commit()
+    flash(f'Doctor "{name}" deleted.', 'success')
+    return redirect(url_for('manage_doctors'))
+
+@app.route('/book_appointment', methods=['POST'])
+@login_required
+def book_appointment():
+    try:
+        new_appointment = Appointment(
+            user_id=current_user.id,
+            patient_name=request.form.get('patient_name'),
+            email=request.form.get('email'),
+            phone=request.form.get('phone'),
+            doctor_name=request.form.get('doctor_name'),
+            specialization=request.form.get('specialization'),
+            appointment_date=request.form.get('appointment_date'),
+            appointment_time=request.form.get('appointment_time'),
+            reason=request.form.get('reason'),
+            mode=request.form.get('mode'),
+            status='Pending'
+        )
+        db.session.add(new_appointment)
+        db.session.commit()
+        flash('Your appointment request has been submitted successfully.', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'An error occurred: {e}', 'error')
+    
+    return redirect(url_for('doctors_consultation'))
+
+@app.route('/cancel_appointment/<int:appointment_id>', methods=['POST'])
+@login_required
+def cancel_appointment(appointment_id):
+    appointment = Appointment.query.get_or_404(appointment_id)
+    if appointment.user_id != current_user.id:
+        flash('Unauthorized to cancel this appointment.', 'error')
+        return redirect(url_for('doctors_consultation'))
+    
+    try:
+        appointment.status = 'Cancelled'
+        db.session.commit()
+        flash('Appointment cancelled successfully.', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error cancelling appointment: {e}', 'error')
+        
+    return redirect(url_for('doctors_consultation'))
 
 @app.route('/ai-chatbot')
 @login_required
@@ -250,17 +327,12 @@ def ai_chatbot():
     """AI Chatbot Page"""
     return render_template('ai_chatbot.html')
 
-@app.route('/sleep-videos')
-@login_required
-def sleep_videos():
-    """Sleep Videos Page"""
-    return render_template('sleep_videos.html')
 
 @app.route('/stress-prediction')
 @login_required
 def stress_prediction():
-    """Stress Prediction Page"""
-    return render_template('stress_prediction.html')
+    """Stress Relief / Wellness Support Page"""
+    return render_template('stress_relief.html')
 
 @app.route('/profile')
 @login_required
@@ -268,46 +340,53 @@ def profile():
     """User Profile Page"""
     return render_template('profile.html')
 
-# --- ADMIN ROUTES ---
+@app.route('/edit-profile', methods=['POST'])
+@login_required
+def edit_profile():
+    try:
+        current_user.full_name = request.form.get('full_name', current_user.full_name)
+        current_user.email = request.form.get('email', current_user.email)
+        current_user.phone = request.form.get('phone', current_user.phone)
+        current_user.date_of_birth = request.form.get('date_of_birth', current_user.date_of_birth)
+        current_user.bio = request.form.get('bio', current_user.bio)
+        
+        db.session.commit()
+        flash('Profile updated successfully.', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'An error occurred while updating profile: {e}', 'error')
+        
+    return redirect(url_for('profile'))
 
-@app.route('/admin/dashboard')
-def admin_dashboard():
-    """Admin dashboard with analytics."""
+@app.route('/change-password', methods=['POST'])
+@login_required
+def change_password():
+    current_password = request.form.get('current_password')
+    new_password = request.form.get('new_password')
+    confirm_password = request.form.get('confirm_password')
     
-    # Return basic dashboard with static data
-    return render_template('admin_dashboard_basic.html')
+    if not current_user.check_password(current_password):
+        flash('Current password is incorrect.', 'error')
+        return redirect(url_for('profile'))
+        
+    if new_password != confirm_password:
+        flash('New passwords do not match.', 'error')
+        return redirect(url_for('profile'))
+        
+    if len(new_password) < 8:
+        flash('New password must be at least 8 characters long.', 'error')
+        return redirect(url_for('profile'))
+        
+    try:
+        current_user.set_password(new_password)
+        db.session.commit()
+        flash('Password changed successfully.', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'An error occurred while changing password: {e}', 'error')
+        
+    return redirect(url_for('profile'))
 
-# TEMPORARY: Direct admin access for testing
-@app.route('/admin/test')
-def test_admin():
-    """Temporary test route to access admin dashboard without login."""
-    # Create a simple admin user object
-    class SimpleAdmin:
-        def __init__(self):
-            self.id = 1
-            self.username = 'admin'
-            self.full_name = 'System Administrator'
-            self.role = 'admin'
-            self.is_active = True
-        
-        def is_admin(self):
-            return True
-        
-        def check_password(self, pwd):
-            return pwd == 'admin123'
-        
-        def get_id(self):
-            return str(self.id)
-        
-        def is_authenticated(self):
-            return True
-        
-        def is_active(self):
-            return True
-    
-    admin_user = SimpleAdmin()
-    login_user(admin_user)
-    return redirect(url_for('admin_dashboard'))
 
 # --- PDF REPORT ROUTES ---
 
@@ -337,6 +416,46 @@ def download_my_report():
         
         return response
         
+    except Exception as e:
+        flash(f'Error generating PDF: {str(e)}', 'error')
+        return redirect(url_for('dashboard'))
+
+@app.route('/download/current-report', methods=['POST'])
+@login_required
+def download_current_report():
+    """Download the current analysis results as PDF."""
+    try:
+        user_data = {
+            'full_name': current_user.full_name,
+            'username': current_user.username,
+            'email': current_user.email
+        }
+        
+        current_analysis = {
+            'inputs': {
+                'age': request.form.get('age'),
+                'bmi': request.form.get('bmi'),
+                'sleep_dur': request.form.get('sleep_dur'),
+                'quality': request.form.get('quality'),
+                'activity': request.form.get('activity'),
+                'screen': request.form.get('screen'),
+                'caffeine': request.form.get('caffeine')
+            },
+            'stress_result': request.form.get('stress_result'),
+            'sleep_disorder': request.form.get('sleep_disorder'),
+            'insight': request.form.get('insight'),
+            # request.form.getlist collects multiple identical hidden fields into a list
+            'tips': request.form.getlist('tips'),
+            'medical_msg': request.form.get('medical_msg')
+        }
+        
+        pdf_buffer = pdf_generator.generate_single_analysis_report(user_data, current_analysis)
+        
+        response = make_response(pdf_buffer.getvalue())
+        response.headers['Content-Type'] = 'application/pdf'
+        response.headers['Content-Disposition'] = f'attachment; filename=wellness_analysis_{datetime.now().strftime("%Y%m%d_%H%M")}.pdf'
+        
+        return response
     except Exception as e:
         print(f"PDF generation error: {e}")
         flash('Error generating report. Please try again.', 'error')
@@ -400,7 +519,7 @@ def download_admin_report():
     except Exception as e:
         print(f"Admin report generation error: {e}")
         flash('Error generating admin report. Please try again.', 'error')
-        return redirect(url_for('admin_dashboard'))
+        return redirect(url_for('dashboard'))
 
 def create_simple_admin_report(users_data):
     """Create a simple text report as fallback."""
@@ -470,30 +589,89 @@ def predict():
         form_keys = ['age', 'sleep_dur', 'activity', 'bmi', 'caffeine', 'screen', 'quality', 'latency', 'waso']
         input_data = [float(request.form[k]) for k in form_keys]
         
-        # ML Prediction or fallback
+        age, sleep_dur, activity, bmi, caffeine, screen, quality, latency, waso = input_data
+
+        # ML Prediction or fallback for Stress
         if model is not None:
             code = int(model.predict([np.array(input_data)])[0])
         else:
-            # Fallback: simple rule-based prediction
-            age, sleep_dur, activity, bmi, caffeine, screen, quality, latency, waso = input_data
-            
-            # Simple scoring system
+            # Fallback: simple rule-based stress prediction
             score = 0
             if sleep_dur < 7: score += 1
             if quality < 5: score += 1
             if caffeine > 2: score += 1
             if screen > 6: score += 1
             if latency > 30: score += 1
-            
             code = min(2, score)  # 0, 1, or 2
             
-        status, advice, docs = get_analysis_details(code)
+        status, default_advice, docs = get_analysis_details(code)
         
-        return render_template('index.html', result=status, recommendation=advice, doctors=docs)
+        # New: Sleep Disorder Heuristic Logic
+        snoring = request.form.get('snoring', 'No')
+        tired = request.form.get('tired', 'No')
+        awakenings = request.form.get('awakenings', 'No')
+        
+        sleep_disorder = "Normal Sleep Pattern"
+        if snoring == 'Yes' and tired == 'Yes':
+            sleep_disorder = "Sleep Apnea"
+        elif latency > 40 or waso > 60 or awakenings == 'Yes' or quality <= 4:
+            sleep_disorder = "Insomnia"
+        elif sleep_dur < 6:
+            sleep_disorder = "Sleep Deprivation"
+            
+        # Refined Explanation and Tips
+        insight = default_advice
+        tips = []
+        
+        if sleep_disorder == "Sleep Apnea":
+            insight = "Your symptoms of heavy snoring and daytime tiredness strongly suggest possible Sleep Apnea. It is highly recommended to seek a medical diagnosis."
+            tips = ["Sleep on your side instead of your back", "Elevate your head while sleeping", "Consult a sleep specialist"]
+        elif sleep_disorder == "Insomnia":
+            insight = "Your sleep pattern shows difficulty falling asleep or frequent awakenings, which are classical signs of Insomnia."
+            tips = ["Maintain a strict bedtime routine", "Limit screen time 1 hour before bed", "Try mindfulness or reading before sleep"]
+        elif sleep_disorder == "Sleep Deprivation":
+            insight = "You are currently not getting enough total hours of rest, which can compound stress and fatigue."
+            tips = ["Gradually shift your bedtime 15 minutes earlier", "Avoid caffeine after 2 PM", "Ensure your bedroom is completely dark"]
+        else:
+            insight = "You are maintaining a healthy, normal sleep pattern. Continue your current habits!"
+            tips = ["Keep consistency with your wake times", "Maintain moderate daily exercise", "Stay hydrated"]
+
+        # If stress is high, prepend a stress tip
+        if "High" in status or code == 2:
+            insight = "Warning: High stress indicators detected. " + insight
+            tips.insert(0, "Incorporate 10 minutes of deep breathing exercises daily")
+
+        # Medical Guidance Logic
+        medical_msg = ""
+        suggested_docs = []
+
+        if sleep_disorder in ["Insomnia", "Sleep Apnea"]:
+            medical_msg = "Possible sleep disorder detected. A sleep specialist consultation may be helpful."
+            suggested_docs = ["Dr. Revathi – Sleep Specialist", "Dr. Arun Kumar – Neurologist", "Dr. Neha Menon – Pulmonologist"]
+        elif "High" in status or code == 2:
+            medical_msg = "High stress levels detected. Professional mental health consultation with our psychologist is recommended."
+            suggested_docs = ["Dr. Arun Kumar – Neurologist"]
+        elif "Medium" in status or "Fair" in status or code == 1 or sleep_disorder == "Sleep Deprivation":
+            medical_msg = "If these symptoms continue, you may consider consulting a general physician."
+            suggested_docs = ["Dr. Revathi – Sleep Specialist"]
+        else:
+            medical_msg = "No medical consultation is currently required. Continue maintaining your healthy habits."
+            suggested_docs = []
+
+        return render_template(
+            'dashboard_with_sidebar.html', 
+            stress_result=status, 
+            sleep_disorder=sleep_disorder,
+            insight=insight,
+            tips=tips,
+            medical_msg=medical_msg,
+            doctors=suggested_docs
+        )
     except Exception as e:
-        return render_template('index.html', result=f"Calculation Error: {e}")
+        return render_template('dashboard_with_sidebar.html', error_msg=f"Calculation Error: {e}")
 
 @app.route('/chat', methods=['POST'])
+@login_required
 def chat():
     try:
         user_data = request.get_json()
@@ -502,46 +680,73 @@ def chat():
         if not user_message or not user_message.strip():
             return jsonify({"reply": "Please provide a message to chat with me."})
         
-        # Smart health-based responses when AI is unavailable
-        import re
+        # --- PHASE 1: TRY GEMINI AI ---
+        if client:
+            try:
+                system_prompt = (
+                    "You are HealthAI Assistant, a premium health and wellness companion. "
+                    "Your goal is to provide helpful, supportive, and science-backed advice on sleep, "
+                    "stress management, exercise, and healthy living. "
+                    "Keep your responses concise, professional, and empathetic. "
+                    "If a user asks for medical diagnosis, kindly suggest consulting a professional. "
+                    "User says: "
+                )
+
+                response = client.models.generate_content(
+                    model="gemini-1.5-flash",
+                    contents=system_prompt + user_message
+                )
+                
+                if response and response.text:
+                    return jsonify({"reply": response.text.strip()})
+            except Exception as api_err:
+                print(f"Gemini API Call Failed: {api_err}")
+                # Fall through to Phase 2
+
+        # --- PHASE 2: SMART LOCAL FALLBACK (The "Brain") ---
         import random
+        msg = user_message.lower()
         
-        # Generate contextual health responses based on keywords
-        message_lower = user_message.lower()
-        
-        # Sleep-related responses
-        if any(word in message_lower for word in ['sleep', 'sleeping', 'insomnia', 'tired', 'bedtime', 'wake up']):
-            sleep_responses = [
-                "Good sleep is essential for health! Aim for 7-9 hours of quality sleep. Try maintaining a consistent sleep schedule, even on weekends.",
-                "For better sleep, create a relaxing bedtime routine. Avoid screens 1 hour before bed and keep your room cool, dark, and quiet.",
-                "Sleep hygiene is key! Consider reducing caffeine after 2 PM, getting some morning sunlight exposure, and avoiding heavy meals before bedtime.",
-                "I recommend the 10-3-2-1 rule: 10 hours before bed no caffeine, 3 hours before bed no food, 2 hours before bed no work, and 1 hour before bed no screens."
+        # Sleep Context
+        if any(w in msg for w in ['sleep', 'insomnia', 'tired', 'wake', 'bed', 'rest']):
+            responses = [
+                "For better sleep, I recommend the **10-3-2-1 rule**: 10 hours before bed no caffeine, 3 hours before bed no food, 2 hours before bed no work, and 1 hour before bed no screens.",
+                "Consistency is key! Try to wake up and go to bed at the same time every day, even on weekends, to stabilize your internal clock.",
+                "Your bedroom environment matters. Ensure it's cool (around 18°C), dark, and quiet for the best restorative sleep.",
+                "If you can't fall asleep after 20 minutes, get out of bed, do something relaxing in dim light, and only return when you feel sleepy."
             ]
-            return jsonify({"reply": random.choice(sleep_responses)})
-        
-        # Stress-related responses
-        elif any(word in message_lower for word in ['stress', 'anxious', 'worried', 'overwhelmed', 'relax']):
-            stress_responses = [
-                "Stress management is important! Try deep breathing exercises: inhale for 4 seconds, hold for 7, exhale for 8. This can quickly calm your nervous system.",
-                "Regular exercise is a great stress reducer! Even 10 minutes of walking can boost your mood and reduce anxiety levels.",
-                "Consider mindfulness or meditation. Apps like Calm or Headspace offer guided sessions that can help manage stress effectively.",
-                "Don't forget to take breaks! The 5-5-5 rule works well: 5 minutes of work, 5 minutes of break, repeated throughout the day."
+            return jsonify({"reply": random.choice(responses)})
+
+        # Stress Context
+        elif any(w in msg for w in ['stress', 'anxious', 'worry', 'relax', 'panic', 'tension']):
+            responses = [
+                "When feeling overwhelmed, try the **Box Breathing** technique: Inhale for 4s, hold for 4s, exhale for 4s, and hold for 4s. Repeat 4 times.",
+                "Physical activity is a powerful stress-buster. Even a 10-minute walk can help clear your mind and lower cortisol levels.",
+                "Try grounding yourself with the **5-4-3-2-1 technique**: Acknowledge 5 things you see, 4 you can touch, 3 you hear, 2 you smell, and 1 you taste.",
+                "Journaling your thoughts for just 5 minutes can help externalize stress and provide a fresh perspective on what's bothering you."
             ]
-            return jsonify({"reply": random.choice(stress_responses)})
-        
-        # Default response
-        default_responses = [
-            "I'm here to support your health and wellness journey! While my AI services are temporarily unavailable, I can still offer helpful advice on sleep, stress management, exercise, and healthy living.",
-            "Thanks for your message! I'm currently experiencing some technical difficulties, but I'm still here to help. What health topic would you like to discuss?",
-            "I appreciate you reaching out! Even without my full AI capabilities, I can provide valuable health guidance. Ask me about sleep, stress, exercise, or nutrition!",
-            "Your health matters to me! While I'm having some connectivity issues, I can still offer support for your wellness goals. What would you like to work on?"
-        ]
-        
-        return jsonify({"reply": random.choice(default_responses)})
+            return jsonify({"reply": random.choice(responses)})
+
+        # Exercise/Nutrition Context
+        elif any(w in msg for w in ['exercise', 'workout', 'diet', 'food', 'eat', 'fitness', 'weight']):
+            responses = [
+                "Movement is medicine! Aim for at least 30 minutes of moderate activity most days. Even small bursts of movement throughout the day add up.",
+                "Focus on whole, unprocessed foods. Hydration is also vital—try to drink at least 2-3 liters of water daily for optimal energy.",
+                "For sustained energy, pair complex carbohydrates with protein and healthy fats in your meals.",
+                "Don't forget recovery! Muscles grow and repair while you rest, so ensure you're giving yourself enough downtime between intense workouts."
+            ]
+            return jsonify({"reply": random.choice(responses)})
+
+        # General Greeting / Default
+        greetings = ["hello", "hi", "hey", "who are you", "help"]
+        if any(w in msg for w in greetings):
+            return jsonify({"reply": "Hello! I'm your HealthAI Assistant. I can help you with advice on **sleep hygiene**, **stress management**, **exercise routines**, and **nutrition**. What's on your mind today?"})
+
+        return jsonify({"reply": "I'm here to support your wellness journey! I can provide expert guidance on sleep, stress, and physical health. Feel free to ask me anything about these topics."})
         
     except Exception as e:
         print(f"Chatbot Error: {e}")
-        return jsonify({"reply": "I'm experiencing technical difficulties, but I'm still here to help with your health and wellness questions!"})
+        return jsonify({"reply": "I'm here to help! While I finalize my latest brain update, I can still provide expert wellness advice. What health topic shall we discuss?"})
 
 if __name__ == "__main__":
     # Create database tables

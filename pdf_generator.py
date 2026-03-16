@@ -256,3 +256,97 @@ class PDFReportGenerator:
         doc.build(story)
         buffer.seek(0)
         return buffer
+
+    def generate_single_analysis_report(self, user_data, current_analysis):
+        """Generate PDF report for a single analysis run with all details."""
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=A4, rightMargin=72, leftMargin=72, topMargin=72, bottomMargin=36)
+        
+        story = []
+        
+        # Title
+        title = Paragraph("Intelligent Wellness Analysis - Individual Report", self.styles['CustomTitle'])
+        story.append(title)
+        
+        timestamp = datetime.now().strftime('%B %d, %Y at %I:%M %p')
+        date_para = Paragraph(f"<i>Generated on {timestamp}</i>", self.styles['CustomNormal'])
+        story.append(date_para)
+        story.append(Spacer(1, 20))
+        
+        # User Information
+        user_info = f"""
+        <b>User Profile:</b><br/>
+        Name: {user_data.get('full_name', 'N/A')}<br/>
+        Email: {user_data.get('email', 'N/A')}<br/>
+        """
+        user_para = Paragraph(user_info, self.styles['CustomNormal'])
+        story.append(user_para)
+        story.append(Spacer(1, 15))
+        
+        # Input Data Summary
+        subtitle_inputs = Paragraph("Your Health Inputs", self.styles['CustomSubtitle'])
+        story.append(subtitle_inputs)
+        
+        # Formatting inputs as a small table or list
+        inputs = current_analysis.get('inputs', {})
+        input_text = f"""
+        • <b>Age:</b> {inputs.get('age', 'N/A')} &nbsp; &nbsp; <b>BMI:</b> {inputs.get('bmi', 'N/A')}<br/>
+        • <b>Total Sleep Duration:</b> {inputs.get('sleep_dur', 'N/A')} hours<br/>
+        • <b>Sleep Quality (1-10):</b> {inputs.get('quality', 'N/A')}<br/>
+        • <b>Daily Exercise:</b> {inputs.get('activity', 'N/A')} mins<br/>
+        • <b>Screen Time:</b> {inputs.get('screen', 'N/A')} hours &nbsp; &nbsp; <b>Caffeine:</b> {inputs.get('caffeine', 'N/A')} cups<br/>
+        """
+        input_para = Paragraph(input_text, self.styles['CustomNormal'])
+        story.append(input_para)
+        story.append(Spacer(1, 15))
+        
+        # Predictions
+        subtitle_predictions = Paragraph("Analysis Predictions", self.styles['CustomSubtitle'])
+        story.append(subtitle_predictions)
+        
+        stress = current_analysis.get('stress_result', 'Unknown')
+        disorder = current_analysis.get('sleep_disorder', 'Unknown')
+        
+        pred_text = f"""
+        <b>Predicted Stress Level:</b> <font color="{'red' if 'High' in stress else 'darkorange' if 'Medium' in stress else 'green'}">{stress}</font><br/><br/>
+        <b>Predicted Sleep Disorder:</b> <font color="{'green' if disorder == 'Normal Sleep Pattern' else 'purple'}">{disorder}</font>
+        """
+        pred_para = Paragraph(pred_text, self.styles['CustomNormal'])
+        story.append(pred_para)
+        story.append(Spacer(1, 15))
+        
+        # Health Insights
+        subtitle_insight = Paragraph("Health Insight", self.styles['CustomSubtitle'])
+        story.append(subtitle_insight)
+        
+        insight_text = current_analysis.get('insight', 'No specific insights generated.')
+        insight_para = Paragraph(insight_text, self.styles['CustomNormal'])
+        story.append(insight_para)
+        story.append(Spacer(1, 15))
+        
+        # Personalized Tips
+        subtitle_tips = Paragraph("Personalized Tips", self.styles['CustomSubtitle'])
+        story.append(subtitle_tips)
+        
+        tips = current_analysis.get('tips', [])
+        if tips:
+            for t in tips:
+                tip_para = Paragraph(f"• {t}", self.styles['CustomNormal'])
+                story.append(tip_para)
+        else:
+            story.append(Paragraph("No tips available.", self.styles['CustomNormal']))
+            
+        story.append(Spacer(1, 20))
+        
+        # Medical Guidance
+        medical_msg = current_analysis.get('medical_msg', '')
+        if medical_msg:
+            subtitle_med = Paragraph("Medical Guidance", self.styles['CustomSubtitle'])
+            story.append(subtitle_med)
+            med_para = Paragraph(medical_msg, self.styles['CustomNormal'])
+            story.append(med_para)
+
+        # Build PDF
+        doc.build(story)
+        buffer.seek(0)
+        return buffer
